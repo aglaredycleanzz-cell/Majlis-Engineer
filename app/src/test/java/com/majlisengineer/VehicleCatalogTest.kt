@@ -86,6 +86,18 @@ class VehicleCatalogTest {
     }
 
     @Test
+    fun starterAndReverseLampEntriesExposeTraceableDiagramElements() {
+        val starter = parts.first { it.id == "starter" }
+        val inhibit = parts.first { it.id == "start-inhibit-switch" }
+        val reverse = parts.first { it.id == "reverse-lamps" }
+        assertTrue(starter.circuitElements.contains("N278"))
+        assertTrue(starter.circuitElements.contains("K22"))
+        assertTrue(starter.circuitElements.contains("N397"))
+        assertTrue(inhibit.circuitElements.contains("N93"))
+        assertTrue(reverse.reference.contains("417-01-00-32"))
+    }
+
+    @Test
     fun hatchbackIdentityIsRepresentedWithoutAssumingSedanBodyParts() {
         assertTrue(subsystems.any { it.id == "body-rear" && it.title.contains("المؤخرة") })
         assertTrue(parts.any { it.id == "hatch" && it.name.contains("الصندوق") })
