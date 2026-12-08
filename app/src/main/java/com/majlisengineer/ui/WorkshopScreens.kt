@@ -110,6 +110,10 @@ fun SystemsScreen(
                             Text("المرجع الفني",fontWeight=FontWeight.Bold)
                             Text(part.reference,fontSize=11.sp,color=Muted)
                         }
+                        if(part.circuitElements.isNotBlank()) {
+                            Text("عناصر الدائرة في مخطط فورد",fontWeight=FontWeight.Bold)
+                            Text(part.circuitElements,fontSize=11.sp,color=Muted)
+                        }
                         Text("رقم القطعة ومواصفات المطابقة غير معتمدة قبل مطابقة رقم الهيكل ومرجع المصنع.",fontSize=11.sp,color=Muted)
                         OutlinedButton(onClick={onPart(null)}){Text("العودة إلى المكونات")}
                     }
