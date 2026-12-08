@@ -59,7 +59,7 @@ private val parts = listOf(
     MaterialTheme(colorScheme = darkColorScheme(primary=Accent,background=Ink,surface=Panel,onSurface=Color.White)) {
         Scaffold(containerColor=Ink,topBar={ TopAppBar(title={ Column {
             Text("ورشة فورد",fontWeight=FontWeight.Bold)
-            Text("FOCUS SEDAN • 2008 • 1.6 • AUTOMATIC",fontSize=10.sp,color=Color.LightGray)
+            Text("FOCUS HATCHBACK • 2008 • 1.6 • AUTOMATIC",fontSize=10.sp,color=Color.LightGray)
         }},colors=TopAppBarDefaults.topAppBarColors(containerColor=Panel)) },
         bottomBar={ NavigationBar(containerColor=Panel) {
             listOf("الرئيسية","الأجزاء","الصيانة","المختبر").forEach {
@@ -81,7 +81,7 @@ private val parts = listOf(
         Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("FORD FOCUS",color=Color.LightGray);Text("2008",fontSize=34.sp,fontWeight=FontWeight.Black)
-                Text("سيدان • محرك 1.6 لتر • ناقل أوتوماتيكي",color=Color.LightGray)
+                Text("هاتشباك 5 أبواب • محرك 1.6 لتر • ناقل أوتوماتيكي",color=Color.LightGray)
                 Box(Modifier.fillMaxWidth().height(145.dp).background(Color(0xFF263641),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                         Text("🚘",fontSize=62.sp);Text("عارض السيارة ثلاثي الأبعاد قيد البناء",fontSize=12.sp)
