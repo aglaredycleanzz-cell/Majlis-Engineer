@@ -174,7 +174,7 @@ private fun FordWorkshopApp(context: Context) {
                         label={Text(item)}
                     )
                 }
-            }
+            } },
         ) { padding ->
             when(tab) {
                 "الرئيسية" -> HomeScreen(Modifier.padding(padding), records.size, checkedTasks.size) { tab="الأنظمة" }
