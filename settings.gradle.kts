@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MajlisEngineer"
+rootProject.name = "FordWorkshop"
 include(":app")
