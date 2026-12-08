@@ -106,6 +106,10 @@ fun SystemsScreen(
                         Text("وظيفة الجزء",fontWeight=FontWeight.Bold)
                         Text(part.function)
                         Text("حالة التوثيق: ${part.status}",fontSize=11.sp,color=Accent)
+                        if(part.reference.isNotBlank()) {
+                            Text("المرجع الفني",fontWeight=FontWeight.Bold)
+                            Text(part.reference,fontSize=11.sp,color=Muted)
+                        }
                         Text("رقم القطعة ومواصفات المطابقة غير معتمدة قبل مطابقة رقم الهيكل ومرجع المصنع.",fontSize=11.sp,color=Muted)
                         OutlinedButton(onClick={onPart(null)}){Text("العودة إلى المكونات")}
                     }
