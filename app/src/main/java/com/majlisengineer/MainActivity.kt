@@ -43,6 +43,7 @@ private fun FordWorkshopApp(context: Context) {
     var tab by remember { mutableStateOf("الرئيسية") }
     var search by remember { mutableStateOf("") }
     var selectedSystem by remember { mutableStateOf<String?>(null) }
+    var selectedSubsystem by remember { mutableStateOf<String?>(null) }
     var selectedPart by remember { mutableStateOf<VehiclePart?>(null) }
     var addRecord by remember { mutableStateOf(false) }
     var recordTitle by remember { mutableStateOf("") }
@@ -92,7 +93,7 @@ private fun FordWorkshopApp(context: Context) {
                 listOf("الرئيسية","الأنظمة","الصيانة","المختبر").forEach { item ->
                     NavigationBarItem(
                         selected=tab==item,
-                        onClick={tab=item; selectedSystem=null; selectedPart=null},
+                        onClick={tab=item; selectedSystem=null; selectedSubsystem=null; selectedPart=null},
                         icon={ Text(when(item){"الرئيسية"->"⌂";"الأنظمة"->"⚙";"الصيانة"->"▤";else->"✦"}, fontSize=18.sp) },
                         label={Text(item)}
                     )
@@ -100,10 +101,11 @@ private fun FordWorkshopApp(context: Context) {
             } },
         ) { padding ->
             when(tab) {
-                "الرئيسية" -> HomeScreen(Modifier.padding(padding), records.size, checkedTasks.size) { tab="الأنظمة" }
+                "الرئيسية" -> HomeScreen(Modifier.padding(padding), records.size, checkedTasks.size) { systemId -> tab="الأنظمة"; selectedSystem=systemId; selectedSubsystem=null; selectedPart=null }
                 "الأنظمة" -> SystemsScreen(
                     Modifier.padding(padding), search, {search=it}, selectedSystem,
-                    { selectedSystem=it; selectedPart=null }, selectedPart, {selectedPart=it}
+                    { selectedSystem=it; selectedSubsystem=null; selectedPart=null },
+                    selectedSubsystem, { selectedSubsystem=it; selectedPart=null }, selectedPart, {selectedPart=it}
                 )
                 "الصيانة" -> MaintenanceScreen(
                     Modifier.padding(padding), records, checkedTasks, { task ->
