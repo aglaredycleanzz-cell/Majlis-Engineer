@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-private fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSystems: () -> Unit) {
+fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSystems: () -> Unit) {
     LazyColumn(modifier.fillMaxSize().padding(14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Card(colors=CardDefaults.cardColors(containerColor=Panel), shape=RoundedCornerShape(18.dp)) {
@@ -54,14 +54,14 @@ private fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, 
 }
 
 @Composable
-private fun MetricCard(title:String,value:String,modifier:Modifier=Modifier) {
+fun MetricCard(title:String,value:String,modifier:Modifier=Modifier) {
     Card(modifier,colors=CardDefaults.cardColors(containerColor=Panel)) {
         Column(Modifier.padding(14.dp)) { Text(title,fontSize=10.sp,color=Muted); Text(value,fontSize=23.sp,fontWeight=FontWeight.Bold,color=Accent) }
     }
 }
 
 @Composable
-private fun SystemsScreen(
+fun SystemsScreen(
     modifier:Modifier, query:String, onQuery:(String)->Unit, selected:String?,
     onSystem:(String?)->Unit, part:VehiclePart?, onPart:(VehiclePart?)->Unit
 ) {
@@ -105,7 +105,7 @@ private fun SystemsScreen(
 }
 
 @Composable
-private fun MaintenanceScreen(
+fun MaintenanceScreen(
     modifier:Modifier, records:List<ServiceRecord>, checked:List<String>,
     toggle:(String)->Unit, add:()->Unit, delete:(Int)->Unit
 ) {
@@ -143,7 +143,7 @@ private fun MaintenanceScreen(
 }
 
 @Composable
-private fun LabScreen(modifier:Modifier, enabled:List<String>, toggle:(String)->Unit) {
+fun LabScreen(modifier:Modifier, enabled:List<String>, toggle:(String)->Unit) {
     LazyColumn(modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
         item {
             Text("مختبر التعديلات",fontSize=22.sp,fontWeight=FontWeight.Bold)
