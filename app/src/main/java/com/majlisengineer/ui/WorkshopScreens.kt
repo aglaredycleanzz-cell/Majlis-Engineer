@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSystems: () -> Unit) {
+fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSystems: (String?) -> Unit) {
     LazyColumn(modifier.fillMaxSize().padding(14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Card(colors=CardDefaults.cardColors(containerColor=Panel), shape=RoundedCornerShape(18.dp)) {
@@ -31,8 +32,8 @@ fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSyst
                             Text("عارض 3D: لم يربط نموذج هندسي بعد",fontSize=11.sp,color=Muted)
                         }
                     }
-                    Text("معلومات السيارة الأساسية مؤكدة من المالك. رمز المحرك وكود ناقل الحركة ومواصفات الفئة لا تزال قيد التحقق.",fontSize=11.sp,color=Muted)
-                    Button(onClick=openSystems,modifier=Modifier.fillMaxWidth()){Text("فتح دليل أنظمة السيارة")}
+                    Text("رمز المحرك وكود ناقل الحركة ومواصفات الفئة لا تزال قيد التحقق.",fontSize=11.sp,color=Muted)
+                    Button(onClick={openSystems(null)},modifier=Modifier.fillMaxWidth()){Text("فتح دليل أنظمة السيارة")}
                 }
             }
         }
@@ -40,12 +41,13 @@ fun HomeScreen(modifier: Modifier, recordCount: Int, checkedCount: Int, openSyst
             MetricCard("سجلات الصيانة",recordCount.toString(),Modifier.weight(1f))
             MetricCard("فحوصات مكتملة","$checkedCount / ${maintenanceTasks.size}",Modifier.weight(1f))
         } }
-        item { Text("أقسام الورشة",fontSize=18.sp,fontWeight=FontWeight.Bold) }
+        item { Text("أنظمة السيارة",fontSize=18.sp,fontWeight=FontWeight.Bold) }
         items(systems) { system ->
-            Card(Modifier.fillMaxWidth().clickable(onClick=openSystems),colors=CardDefaults.cardColors(containerColor=Panel)) {
+            val count = subsystems.count { it.systemId == system.id }
+            Card(Modifier.fillMaxWidth().clickable { openSystems(system.id) },colors=CardDefaults.cardColors(containerColor=Panel)) {
                 Row(Modifier.padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text(system.icon,fontSize=24.sp,modifier=Modifier.width(42.dp))
-                    Column(Modifier.weight(1f)){Text(system.title,fontWeight=FontWeight.SemiBold);Text(system.subtitle,fontSize=10.sp,color=Muted)}
+                    Column(Modifier.weight(1f)){Text(system.title,fontWeight=FontWeight.SemiBold);Text("$count أنظمة فرعية • ${system.subtitle}",fontSize=10.sp,color=Muted)}
                     Text("›",color=Accent,fontSize=24.sp)
                 }
             }
@@ -62,44 +64,109 @@ fun MetricCard(title:String,value:String,modifier:Modifier=Modifier) {
 
 @Composable
 fun SystemsScreen(
-    modifier:Modifier, query:String, onQuery:(String)->Unit, selected:String?,
-    onSystem:(String?)->Unit, part:VehiclePart?, onPart:(VehiclePart?)->Unit
+    modifier:Modifier,
+    query:String,
+    onQuery:(String)->Unit,
+    selectedSystem:String?,
+    onSystem:(String?)->Unit,
+    selectedSubsystem:String?,
+    onSubsystem:(String?)->Unit,
+    part:VehiclePart?,
+    onPart:(VehiclePart?)->Unit
 ) {
-    val visibleParts=parts.filter { (selected==null || it.system==selected) &&
-        (query.isBlank() || it.name.contains(query,true) || it.system.contains(query,true) || it.function.contains(query,true)) }
+    val currentSystem = systems.firstOrNull { it.id == selectedSystem }
+    val currentSubsystem = subsystems.firstOrNull { it.id == selectedSubsystem }
+    val matchingParts = parts.filter { p ->
+        (selectedSystem == null || p.systemId == selectedSystem) &&
+        (selectedSubsystem == null || p.subsystemId == selectedSubsystem) &&
+        (query.isBlank() || p.name.contains(query,true) || p.function.contains(query,true))
+    }
     Column(modifier.fillMaxSize().padding(12.dp)) {
-        OutlinedTextField(query,onQuery,Modifier.fillMaxWidth(),label={Text("ابحث باسم القطعة أو النظام")},singleLine=true)
+        OutlinedTextField(query,onQuery,Modifier.fillMaxWidth(),label={Text("ابحث عن قطعة أو مكوّن")},singleLine=true)
         Spacer(Modifier.height(8.dp))
-        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            item { FilterChip(selected==null,{onSystem(null)},label={Text("كل الأنظمة")}) }
-            items(systems) { s -> FilterChip(selected==s.title,{onSystem(if(selected==s.title)null else s.title)},label={Text(s.title)}) }
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
+            TextButton(onClick={onPart(null);onSubsystem(null);onSystem(null)}) { Text("كل الأنظمة") }
+            if(currentSystem!=null) {
+                Text("›",color=Muted)
+                TextButton(onClick={onPart(null);onSubsystem(null)}) { Text(currentSystem.title,maxLines=1) }
+            }
+            if(currentSubsystem!=null) {
+                Text("›",color=Muted)
+                Text(currentSubsystem.title,color=Accent,fontSize=11.sp,maxLines=1)
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        if(part!=null) {
-            Card(colors=CardDefaults.cardColors(containerColor=Panel)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Text(part.name,fontSize=22.sp,fontWeight=FontWeight.Bold)
-                    Text(part.system,color=Accent)
-                    Divider(color=Panel2)
-                    Text("وظيفة الجزء",fontWeight=FontWeight.Bold)
-                    Text(part.function)
-                    Text("حالة التوثيق: ${part.status}",fontSize=11.sp,color=Accent)
-                    Text("رقم القطعة ومواصفات المطابقة: غير معتمدة قبل مطابقة رقم الهيكل ومرجع المصنع.",fontSize=11.sp,color=Muted)
-                    OutlinedButton(onClick={onPart(null)}){Text("العودة إلى دليل الأجزاء")}
+        Spacer(Modifier.height(4.dp))
+        when {
+            part != null -> {
+                Card(colors=CardDefaults.cardColors(containerColor=Panel)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                        Text(part.name,fontSize=22.sp,fontWeight=FontWeight.Bold)
+                        Text("${systems.firstOrNull { it.id==part.systemId }?.title.orEmpty()}  /  ${subsystems.firstOrNull { it.id==part.subsystemId }?.title.orEmpty()}",color=Accent)
+                        Divider(color=Panel2)
+                        Text("وظيفة الجزء",fontWeight=FontWeight.Bold)
+                        Text(part.function)
+                        Text("حالة التوثيق: ${part.status}",fontSize=11.sp,color=Accent)
+                        Text("رقم القطعة ومواصفات المطابقة غير معتمدة قبل مطابقة رقم الهيكل ومرجع المصنع.",fontSize=11.sp,color=Muted)
+                        OutlinedButton(onClick={onPart(null)}){Text("العودة إلى المكونات")}
+                    }
                 }
             }
-        } else {
-            Text("${visibleParts.size} جزءًا في الدليل",fontSize=11.sp,color=Muted,modifier=Modifier.padding(vertical=4.dp))
-            LazyColumn(verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                items(visibleParts) { p ->
-                    Card(Modifier.fillMaxWidth().clickable{onPart(p)},colors=CardDefaults.cardColors(containerColor=Panel)) {
-                        Row(Modifier.padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text(p.name,fontWeight=FontWeight.SemiBold); Text(p.system,fontSize=10.sp,color=Muted) }
-                            Text("تفاصيل ›",fontSize=11.sp,color=Accent)
+            query.isNotBlank() -> {
+                Text("${matchingParts.size} نتيجة بحث",fontSize=11.sp,color=Muted)
+                LazyColumn(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    items(matchingParts) { p -> PartCard(p,onPart) }
+                }
+            }
+            selectedSystem == null -> {
+                Text("اختر نظامًا لعرض تقسيمه ومكوّناته.",fontSize=12.sp,color=Muted)
+                LazyColumn(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    items(systems) { s ->
+                        val childCount=subsystems.count { it.systemId==s.id }
+                        Card(Modifier.fillMaxWidth().clickable { onSystem(s.id);onSubsystem(null);onPart(null) },colors=CardDefaults.cardColors(containerColor=Panel)) {
+                            Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Text(s.icon,fontSize=23.sp,modifier=Modifier.width(42.dp))
+                                Column(Modifier.weight(1f)){Text(s.title,fontWeight=FontWeight.SemiBold);Text("$childCount أقسام فرعية • ${s.subtitle}",fontSize=10.sp,color=Muted)}
+                                Text("›",fontSize=24.sp,color=Accent)
+                            }
                         }
                     }
                 }
             }
+            selectedSubsystem == null -> {
+                Text(currentSystem?.title.orEmpty(),fontSize=19.sp,fontWeight=FontWeight.Bold)
+                Text("اختر مجموعة فرعية لعرض جميع أجزائها.",fontSize=11.sp,color=Muted)
+                LazyColumn(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    items(subsystems.filter { it.systemId==selectedSystem }) { sub ->
+                        val count=parts.count { it.subsystemId==sub.id }
+                        Card(Modifier.fillMaxWidth().clickable { onSubsystem(sub.id);onPart(null) },colors=CardDefaults.cardColors(containerColor=Panel)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Text(sub.title,Modifier.weight(1f),fontWeight=FontWeight.SemiBold)
+                                    Text("$count مكوّن",fontSize=10.sp,color=Accent)
+                                }
+                                Text(sub.description,fontSize=11.sp,color=Muted)
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                Text(currentSubsystem?.title.orEmpty(),fontSize=19.sp,fontWeight=FontWeight.Bold)
+                Text("${matchingParts.size} مكوّن مسجل في هذا القسم",fontSize=11.sp,color=Muted)
+                LazyColumn(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    items(matchingParts) { p -> PartCard(p,onPart) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PartCard(part:VehiclePart,onPart:(VehiclePart?)->Unit) {
+    Card(Modifier.fillMaxWidth().clickable { onPart(part) },colors=CardDefaults.cardColors(containerColor=Panel)) {
+        Row(Modifier.padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Text(part.name,fontWeight=FontWeight.SemiBold); Text(part.status,fontSize=10.sp,color=Muted) }
+            Text("تفاصيل ›",fontSize=11.sp,color=Accent)
         }
     }
 }
