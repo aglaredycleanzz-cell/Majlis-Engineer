@@ -69,6 +69,22 @@ class VehicleCatalogTest {
         }
     }
 
+
+    @Test
+    fun fordWiringReferenceEntriesAreVisibleAndClearlyUnconfirmed() {
+        val referencedIds = setOf(
+            "starter", "alternator", "battery-junction-box", "starter-relay",
+            "ignition-switch", "start-inhibit-switch", "pcm", "tcm",
+            "oss-sensor", "tss-sensor", "reverse-lamps"
+        )
+        val referencedParts = parts.filter { it.id in referencedIds }
+        assertEquals(referencedIds, referencedParts.map { it.id }.toSet())
+        referencedParts.forEach {
+            assertTrue("Missing source reference for ${it.id}", it.reference.isNotBlank())
+            assertEquals("يتطلب تأكيد", it.status)
+        }
+    }
+
     @Test
     fun hatchbackIdentityIsRepresentedWithoutAssumingSedanBodyParts() {
         assertTrue(subsystems.any { it.id == "body-rear" && it.title.contains("المؤخرة") })
