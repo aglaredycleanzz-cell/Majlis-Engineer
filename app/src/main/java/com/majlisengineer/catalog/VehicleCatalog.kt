@@ -8,7 +8,8 @@ data class VehiclePart(
     val systemId: String,
     val subsystemId: String,
     val function: String,
-    val status: String = "مرجع عام"
+    val status: String = "مرجع عام",
+    val reference: String = ""
 )
 
 val systems = listOf(
@@ -133,8 +134,18 @@ val parts = listOf(
     VehiclePart("abs-module","وحدة ABS","brake","brake-hydraulic","تتحكم بضغط الفرامل لمنع انغلاق العجلات."),
     VehiclePart("wheel-speed-sensors","حساسات سرعة العجلات","brake","brake-hydraulic","ترسل معلومات سرعة العجلات إلى نظام ABS."),
     VehiclePart("battery","البطارية","electric","elec-start","مصدر الطاقة عند إيقاف المحرك ومساند لمنظومة التشغيل."),
-    VehiclePart("alternator","المولد","electric","elec-start","يشحن البطارية ويغذي الأحمال أثناء عمل المحرك."),
-    VehiclePart("starter","بادئ الحركة","electric","elec-start","يدير المحرك عند بدء التشغيل."),
+    VehiclePart("alternator","المولد","electric","elec-start","يشحن البطارية ويغذي الأحمال أثناء عمل المحرك.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2؛ مرجع 1.6L Z6 أوتوماتيك، ورمز Z6 غير مثبت."),
+    VehiclePart("starter","بادئ الحركة","electric","elec-start","يدير المحرك عند بدء التشغيل.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2؛ مرجع 1.6L Z6 أوتوماتيك، ورمز Z6 غير مثبت."),
+    VehiclePart("battery-junction-box","علبة توزيع البطارية BJB","electric","elec-distribution","تضم نقاط توزيع وحماية التغذية الكهربائية كما يظهر في مخطط دائرة السلف.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2؛ مرجع Z6 أوتوماتيك غير مثبت المطابقة."),
+    VehiclePart("starter-relay","ريليه بادئ الحركة K22","electric","elec-start","ريليه التحكم في دائرة تشغيل بادئ الحركة بحسب المخطط المرجعي.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2؛ مرجع Z6 أوتوماتيك غير مثبت المطابقة."),
+    VehiclePart("ignition-switch","مفتاح التشغيل N278","electric","elec-start","إشارة مفتاح التشغيل ضمن دائرة بدء المحرك بحسب المخطط.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2؛ مرجع Z6 أوتوماتيك غير مثبت المطابقة."),
+    VehiclePart("start-inhibit-switch","مفتاح منع التشغيل/الرجوع N397","trans","trans-control","يرتبط بوضعيات P/R/N ويشارك في شروط بدء التشغيل بحسب المخطط.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2 و307-01-00-2؛ كود الناقل غير مثبت."),
+    VehiclePart("pcm","وحدة التحكم PCM","electric","elec-control","تظهر ضمن مسار التحكم في دائرة السلف والناقل في المخطط المرجعي.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 303-06A-00-2 و307-01-00-1؛ يلزم إثبات نسخة السيارة."),
+    VehiclePart("tcm","وحدة التحكم بناقل الحركة TCM","trans","trans-control","وحدة تحكم مذكورة في مجموعة مخططات ناقل الحركة الأوتوماتيكي؛ يلزم التحقق من بنية النسخة.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، مجموعة 307-01-00؛ كود الناقل غير مثبت."),
+    VehiclePart("oss-sensor","حساس سرعة عمود الخرج OSS","trans","trans-control","يرصد سرعة عمود الخرج ضمن مخطط مجموعة الناقل الأوتوماتيكي.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 307-01-00-3؛ مرجع Z6 أوتوماتيك غير مثبت المطابقة."),
+    VehiclePart("tss-sensor","حساس سرعة عمود التوربين TSS","trans","trans-control","يرصد سرعة عمود التوربين ضمن مخطط مجموعة الناقل الأوتوماتيكي.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 307-01-00-3؛ مرجع Z6 أوتوماتيك غير مثبت المطابقة."),
+    VehiclePart("reverse-lamps","مصابيح الرجوع للخلف","electric","elec-lighting","دائرة إنارة الرجوع للخلف للنسخة ذات الخمسة أبواب وناقل أوتوماتيكي حسب عنوان صفحة المخطط.","يتطلب تأكيد","Ford Focus C307 Wiring 2008.25، 417-01-00-32؛ دائرة الرجوع للخلف 5 أبواب، وليست مخطط الناقل الكامل.")
+
     VehiclePart("fuse-box","علبة الفيوزات والريليهات","electric","elec-distribution","توزع الحماية الكهربائية؛ يجب مطابقة مخطط العلبة لنسخة السيارة."),
     VehiclePart("wiring-harness","الضفيرة الكهربائية","electric","elec-distribution","تربط وحدات السيارة والحساسات ومصادر الطاقة."),
     VehiclePart("engine-ecu","وحدة تحكم المحرك ECU","electric","elec-control","تدير وظائف المحرك وفق الحساسات والمعايرة."),
