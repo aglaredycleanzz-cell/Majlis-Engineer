@@ -21,8 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.json.JSONArray
-import org.json.JSONObject
 
 val Ink = Color(0xFF0C1319)
 val Panel = Color(0xFF18242D)
@@ -49,35 +47,32 @@ private fun FordWorkshopApp(context: Context) {
     var recordTitle by remember { mutableStateOf("") }
     var recordMileage by remember { mutableStateOf("") }
     var recordNote by remember { mutableStateOf("") }
-    val prefs = remember { context.getSharedPreferences("ford_workshop", Context.MODE_PRIVATE) }
+    val store = remember { WorkshopLocalStore(context) }
     val records = remember {
         mutableStateListOf<ServiceRecord>().apply {
-            val raw = prefs.getString("service_records", "[]") ?: "[]"
-            runCatching {
-                val arr = JSONArray(raw)
-                for (i in 0 until arr.length()) {
-                    val o = arr.getJSONObject(i)
-                    add(ServiceRecord(o.optString("date"), o.optString("title"), o.optString("mileage"), o.optString("note")))
-                }
-            }
+            addAll(store.loadServiceRecords())
         }
     }
-    val checkedTasks = remember { mutableStateListOf<String>().apply {
-        val raw = prefs.getString("checked_tasks", "") ?: ""
-        if (raw.isNotBlank()) addAll(raw.split("¦"))
-    } }
-    val enabledMods = remember { mutableStateListOf<String>().apply {
-        val raw = prefs.getString("enabled_mods", "") ?: ""
-        if (raw.isNotBlank()) addAll(raw.split("¦"))
-    } }
+    val checkedTasks = remember {
+        mutableStateListOf<String>().apply {
+            addAll(store.loadCheckedTasks())
+        }
+    }
+    val enabledMods = remember {
+        mutableStateListOf<String>().apply {
+            addAll(store.loadEnabledModifications())
+        }
+    }
 
     fun saveRecords() {
-        val arr = JSONArray()
-        records.forEach { r -> arr.put(JSONObject().put("date",r.date).put("title",r.title).put("mileage",r.mileage).put("note",r.note)) }
-        prefs.edit().putString("service_records", arr.toString()).apply()
+        store.saveServiceRecords(records)
     }
-    fun saveTasks() { prefs.edit().putString("checked_tasks", checkedTasks.joinToString("¦")).apply() }
-    fun saveMods() { prefs.edit().putString("enabled_mods", enabledMods.joinToString("¦")).apply() }
+    fun saveTasks() {
+        store.saveCheckedTasks(checkedTasks)
+    }
+    fun saveMods() {
+        store.saveEnabledModifications(enabledMods)
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(primary=Accent, secondary=Accent, background=Ink, surface=Panel, onSurface=Color.White)) {
         Scaffold(
