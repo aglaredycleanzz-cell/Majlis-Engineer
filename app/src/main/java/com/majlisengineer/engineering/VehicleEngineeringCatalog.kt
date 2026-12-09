@@ -67,19 +67,33 @@ data class EvidenceReference(
 )
 
 data class EngineeringNode(
-    /** Reuses the ID in VehicleCatalog; IDs are not regenerated from labels. */
+    /** Original ID from VehicleCatalog; it can repeat across entity types. */
     val id: String,
     val type: EngineeringNodeType,
     val name: String,
     val systemId: String,
-    /** Hierarchy only: subsystem -> system, component -> subsystem. */
+    /** Original parent ID in the catalog; use [parentRef] as the graph key. */
     val parentId: String?,
     val verification: VerificationStatus,
     val applicability: ApplicabilityStatus,
     val confidence: ConfidenceLevel,
     val evidenceReferences: List<EvidenceReference> = emptyList(),
     val verificationNote: String
-)
+) {
+    /** Type-qualified key for graph relations; the original catalog ID remains unchanged. */
+    val nodeRef: String
+        get() = VehicleEngineeringCatalog.nodeReferenceFor(type, id)
+
+    /** Type-qualified parent key; hierarchical containment stays separate from component relations. */
+    val parentRef: String?
+        get() = when (type) {
+            EngineeringNodeType.SYSTEM -> null
+            EngineeringNodeType.SUBSYSTEM -> VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.SYSTEM, systemId)
+            EngineeringNodeType.COMPONENT -> parentId?.let {
+                VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.SUBSYSTEM, it)
+            }
+        }
+}
 
 data class PartEngineeringEvidence(
     val partId: String,
@@ -104,6 +118,7 @@ enum class RelationshipType {
     INTERACTS_WITH
 }
 
+/** Relationship endpoints use type-qualified node references, not potentially colliding raw IDs. */
 data class ComponentRelationship(
     val id: String,
     val sourceNodeId: String,
@@ -144,6 +159,7 @@ data class Model3DAsset(
     val applicability: ApplicabilityStatus
 )
 
+/** nodeId is a type-qualified EngineeringNode.nodeRef. */
 data class Model3DLink(
     val nodeId: String,
     val assetId: String,
@@ -178,6 +194,13 @@ object VehicleEngineeringCatalog {
             limitations = "الفهرس الداخلي يذكر أن أصل النسخة لم يتحقق عبر Ford Service Info، وأن Z6 غير مثبت للسيارة. لا يثبت هذا المصدر مطابقة المركبة أو أرقام الأطراف أو ألوان الأسلاك."
         )
     )
+
+    /** Unique graph key while preserving the catalog's original IDs on each node. */
+    fun nodeReferenceFor(type: EngineeringNodeType, catalogId: String): String = when (type) {
+        EngineeringNodeType.SYSTEM -> "system:$catalogId"
+        EngineeringNodeType.SUBSYSTEM -> "subsystem:$catalogId"
+        EngineeringNodeType.COMPONENT -> "component:$catalogId"
+    }
 
     private val candidateDiagramLocators: Map<String, String> = mapOf(
         "starter" to "303-06A-00-2 — بدء الحركة، 1.6L Z6 أوتوماتيك كما في عنوان الرسم؛ Z6 غير مثبت للسيارة.",
@@ -257,7 +280,10 @@ object VehicleEngineeringCatalog {
 
     fun source(sourceId: String): EngineeringSource? = sources.firstOrNull { it.id == sourceId }
 
-    fun model3dLinkFor(nodeId: String): Model3DLink? = model3dLinks.firstOrNull { it.nodeId == nodeId }
+    fun model3dLinkFor(partId: String): Model3DLink? {
+        val componentRef = nodeReferenceFor(EngineeringNodeType.COMPONENT, partId)
+        return model3dLinks.firstOrNull { it.nodeId == componentRef }
+    }
 
     fun evidenceForPart(partId: String): PartEngineeringEvidence? {
         val part = parts.firstOrNull { it.id == partId } ?: return null
@@ -270,13 +296,13 @@ object VehicleEngineeringCatalog {
     fun validationErrors(): List<String> {
         val errors = mutableListOf<String>()
         val nodeList = nodes
-        val nodeById = nodeList.associateBy { it.id }
+        val nodeByRef = nodeList.associateBy { it.nodeRef }
         val systemIds = systems.map { it.id }.toSet()
         val subsystemById = subsystems.associateBy { it.id }
         val sourceIds = sources.map { it.id }.toSet()
 
-        if (nodeList.size != nodeList.map { it.id }.toSet().size) {
-            errors += "Engineering node IDs must be unique."
+        if (nodeList.size != nodeList.map { it.nodeRef }.toSet().size) {
+            errors += "Type-qualified engineering node references must be unique."
         }
         if (sources.size != sourceIds.size) {
             errors += "Engineering source IDs must be unique."
@@ -291,14 +317,17 @@ object VehicleEngineeringCatalog {
                 EngineeringNodeType.SYSTEM -> if (node.parentId != null) errors += "System ${node.id} must not have a parent."
                 EngineeringNodeType.SUBSYSTEM -> {
                     val subsystem = subsystemById[node.id]
-                    if (subsystem == null || node.parentId != subsystem.systemId || node.systemId != subsystem.systemId) {
+                    if (subsystem == null || node.parentRef != nodeReferenceFor(EngineeringNodeType.SYSTEM, subsystem.systemId) ||
+                        node.parentId != subsystem.systemId || node.systemId != subsystem.systemId
+                    ) {
                         errors += "Subsystem ${node.id} has an invalid system parent."
                     }
                 }
                 EngineeringNodeType.COMPONENT -> {
                     val part = parts.firstOrNull { it.id == node.id }
-                    val parent = node.parentId?.let(nodeById::get)
+                    val parent = node.parentRef?.let(nodeByRef::get)
                     if (part == null || parent?.type != EngineeringNodeType.SUBSYSTEM ||
+                        node.parentRef != nodeReferenceFor(EngineeringNodeType.SUBSYSTEM, part.subsystemId) ||
                         part.subsystemId != node.parentId || part.systemId != node.systemId
                     ) {
                         errors += "Component ${node.id} has an invalid system/subsystem link."
@@ -318,8 +347,8 @@ object VehicleEngineeringCatalog {
             errors += "Relationship IDs must be unique."
         }
         relationships.forEach { relation ->
-            if (relation.sourceNodeId !in nodeById) errors += "Relationship ${relation.id} has a missing source node."
-            if (relation.targetNodeId !in nodeById) errors += "Relationship ${relation.id} has a missing target node."
+            if (relation.sourceNodeId !in nodeByRef) errors += "Relationship ${relation.id} has a missing source node."
+            if (relation.targetNodeId !in nodeByRef) errors += "Relationship ${relation.id} has a missing target node."
             if (relation.verification == VerificationStatus.CONFIRMED && relation.evidenceReferences.isEmpty()) {
                 errors += "Confirmed relationship ${relation.id} must have evidence references."
             }
@@ -347,7 +376,7 @@ object VehicleEngineeringCatalog {
         }
         model3dLinks.forEach { link ->
             val asset = assetById[link.assetId]
-            if (link.nodeId !in nodeById || asset == null || link.meshId.isBlank() ||
+            if (link.nodeId !in nodeByRef || asset == null || link.meshId.isBlank() ||
                 link.referenceFrameId != asset.coordinateFrameId || link.explodedOrder < 0 ||
                 link.visibilityGroup.isBlank() || link.evidenceReferences.isEmpty()
             ) {

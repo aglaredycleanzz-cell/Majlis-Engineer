@@ -26,23 +26,36 @@ class EngineeringCatalogTest {
 
     @Test
     fun engineeringNodesPreserveExistingSystemAndSubsystemLinks() {
-        val nodesById = VehicleEngineeringCatalog.nodes.associateBy { it.id }
+        val nodesByRef = VehicleEngineeringCatalog.nodes.associateBy { it.nodeRef }
 
         systems.forEach { system ->
-            assertEquals(EngineeringNodeType.SYSTEM, nodesById[system.id]?.type)
-            assertEquals(null, nodesById[system.id]?.parentId)
+            val node = nodesByRef[VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.SYSTEM, system.id)]
+            assertEquals(EngineeringNodeType.SYSTEM, node?.type)
+            assertEquals(null, node?.parentRef)
         }
         subsystems.forEach { subsystem ->
-            val node = nodesById[subsystem.id]
+            val node = nodesByRef[VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.SUBSYSTEM, subsystem.id)]
             assertEquals(EngineeringNodeType.SUBSYSTEM, node?.type)
             assertEquals(subsystem.systemId, node?.parentId)
             assertEquals(subsystem.systemId, node?.systemId)
         }
         parts.forEach { part ->
-            val node = nodesById[part.id]
+            val node = nodesByRef[VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.COMPONENT, part.id)]
             assertEquals(EngineeringNodeType.COMPONENT, node?.type)
             assertEquals(part.subsystemId, node?.parentId)
             assertEquals(part.systemId, node?.systemId)
+        }
+        assertEquals(VehicleEngineeringCatalog.nodes.size, nodesByRef.size)
+    }
+
+    @Test
+    fun typeQualifiedRefsPreserveExistingIdsThatCollideAcrossEntityKinds() {
+        listOf("cooling-fan", "wheel-hubs").forEach { catalogId ->
+            val nodes = VehicleEngineeringCatalog.nodes.filter { it.id == catalogId }
+            assertEquals(2, nodes.size)
+            assertEquals(2, nodes.map { it.nodeRef }.toSet().size)
+            assertTrue(nodes.any { it.type == EngineeringNodeType.SUBSYSTEM })
+            assertTrue(nodes.any { it.type == EngineeringNodeType.COMPONENT })
         }
     }
 

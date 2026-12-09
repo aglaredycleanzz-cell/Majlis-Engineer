@@ -1,5 +1,6 @@
 package com.majlisengineer
 
+import com.majlisengineer.engineering.EngineeringNodeType
 import com.majlisengineer.engineering.VehicleEngineeringCatalog
 
 import androidx.compose.foundation.background
@@ -101,8 +102,9 @@ fun SystemsScreen(
         when {
             part != null -> {
                 val engineeringEvidence = VehicleEngineeringCatalog.evidenceForPart(part.id)
+                val componentNodeRef = VehicleEngineeringCatalog.nodeReferenceFor(EngineeringNodeType.COMPONENT, part.id)
                 val relationships = VehicleEngineeringCatalog.relationships.filter {
-                    it.sourceNodeId == part.id || it.targetNodeId == part.id
+                    it.sourceNodeId == componentNodeRef || it.targetNodeId == componentNodeRef
                 }
                 val model3dLink = VehicleEngineeringCatalog.model3dLinkFor(part.id)
                 Card(colors=CardDefaults.cardColors(containerColor=Panel)) {
