@@ -51,9 +51,9 @@
 
 ## الاختبارات والبناء
 
-نجح GitHub Actions workflow رقم **#107** تاريخيًا في بناء نسخة Debug APK والتحقق من توقيعها ورفعها؛ كانت `testDebugUnitTest` حينها بحالة `NO-SOURCE`، ولذلك لا يثبت ذلك التشغيل الاختبارات الحالية. أضيفت اختبارات وحدة لسلامة طبقة الهندسة والمعرفات وحالات المصدر، لكن إعادة تشغيل الاختبارات والبناء في بيئة التطوير الحالية محجوبة لغياب Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` غير مضبوطين، ولا يوجد SDK في المسارات المعتادة). لا يُدّعى نجاح التحقق الحالي قبل تشغيله في CI أو بيئة SDK مجهزة.
+نجح GitHub Actions run **#48194944288** على commit `4577b4c`: اجتازت `testDebugUnitTest`، ونجح `assembleDebug` والتحقق من توقيع APK ورفع الـartifact. هذا يثبت الترجمة والاختبارات البنيوية فقط، لا صحة بيانات المصنع أو اكتمال وظائف 3D/UI على جهاز. الاختبار والبناء المحليان لا يزالان محجوبين لغياب Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` غير مضبوطين ولا يوجد SDK في المسارات المعتادة).
 
-[تشغيل البناء #107](https://github.com/aglaredycleanzz-cell/Majlis-Engineer/actions/runs/48112546991)
+[تشغيل CI الأخير #48194944288](https://github.com/aglaredycleanzz-cell/Majlis-Engineer/actions/runs/48194944288) · [تشغيل البناء التاريخي #107](https://github.com/aglaredycleanzz-cell/Majlis-Engineer/actions/runs/48112546991)
 
 ## دليل المكونات
 
