@@ -85,11 +85,11 @@ private fun FordWorkshopApp(context: Context) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor=Panel)
             ) },
             bottomBar = { NavigationBar(containerColor=Panel) {
-                listOf("الرئيسية","الأنظمة","الصيانة","المختبر").forEach { item ->
+                listOf("الرئيسية","الأنظمة","الفيوزات","الصيانة","المختبر").forEach { item ->
                     NavigationBarItem(
                         selected=tab==item,
                         onClick={tab=item; selectedSystem=null; selectedSubsystem=null; selectedPart=null},
-                        icon={ Text(when(item){"الرئيسية"->"⌂";"الأنظمة"->"⚙";"الصيانة"->"▤";else->"✦"}, fontSize=18.sp) },
+                        icon={ Text(when(item){"الرئيسية"->"⌂";"الأنظمة"->"⚙";"الفيوزات"->"▦";"الصيانة"->"▤";else->"✦"}, fontSize=18.sp) },
                         label={Text(item)}
                     )
                 }
@@ -97,6 +97,7 @@ private fun FordWorkshopApp(context: Context) {
         ) { padding ->
             when(tab) {
                 "الرئيسية" -> HomeScreen(Modifier.padding(padding), records.size, checkedTasks.size) { systemId -> tab="الأنظمة"; selectedSystem=systemId; selectedSubsystem=null; selectedPart=null }
+                "الفيوزات" -> FuseRelayScreen(Modifier.padding(padding)) { tab="الرئيسية" }
                 "الأنظمة" -> SystemsScreen(
                     Modifier.padding(padding), search, {search=it}, selectedSystem,
                     { selectedSystem=it; selectedSubsystem=null; selectedPart=null },
@@ -137,4 +138,3 @@ private fun FordWorkshopApp(context: Context) {
         )
     }
 }
-
