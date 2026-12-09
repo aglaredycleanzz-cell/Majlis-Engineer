@@ -1,5 +1,7 @@
 package com.majlisengineer
 
+import com.majlisengineer.engineering.VehicleEngineeringCatalog
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -98,6 +100,11 @@ fun SystemsScreen(
         Spacer(Modifier.height(4.dp))
         when {
             part != null -> {
+                val engineeringEvidence = VehicleEngineeringCatalog.evidenceForPart(part.id)
+                val relationships = VehicleEngineeringCatalog.relationships.filter {
+                    it.sourceNodeId == part.id || it.targetNodeId == part.id
+                }
+                val model3dLink = VehicleEngineeringCatalog.model3dLinkFor(part.id)
                 Card(colors=CardDefaults.cardColors(containerColor=Panel)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Text(part.name,fontSize=22.sp,fontWeight=FontWeight.Bold)
@@ -106,6 +113,18 @@ fun SystemsScreen(
                         Text("وظيفة الجزء",fontWeight=FontWeight.Bold)
                         Text(part.function)
                         Text("حالة التوثيق: ${part.status}",fontSize=11.sp,color=Accent)
+                        Text("حالة الدليل: ${engineeringEvidence?.verification?.labelAr ?: "مجهول"}",fontSize=11.sp,color=Accent)
+                        Text("انطباق الدليل: ${engineeringEvidence?.applicability?.labelAr ?: "غير معروف"}",fontSize=11.sp,color=Muted)
+                        Text(engineeringEvidence?.rationale.orEmpty(),fontSize=11.sp,color=Muted)
+                        engineeringEvidence?.references.orEmpty().forEach { reference ->
+                            val source = VehicleEngineeringCatalog.source(reference.sourceId)
+                            if (source != null) {
+                                Text("المصدر المرشح: ${source.title}",fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+                                Text("محدد المصدر: ${reference.locator}",fontSize=10.sp,color=Muted)
+                                Text(source.uri,fontSize=10.sp,color=Muted)
+                                Text(source.limitations,fontSize=10.sp,color=Muted)
+                            }
+                        }
                         if(part.reference.isNotBlank()) {
                             Text("المرجع الفني",fontWeight=FontWeight.Bold)
                             Text(part.reference,fontSize=11.sp,color=Muted)
@@ -114,6 +133,21 @@ fun SystemsScreen(
                             Text("عناصر الدائرة في مخطط فورد",fontWeight=FontWeight.Bold)
                             Text(part.circuitElements,fontSize=11.sp,color=Muted)
                         }
+                        Text("العلاقات الميكانيكية/الكهربائية",fontWeight=FontWeight.SemiBold)
+                        if (relationships.isEmpty()) {
+                            Text("لا توجد علاقة مستقلة موثقة لهذا الجزء حتى الآن.",fontSize=11.sp,color=Muted)
+                        } else {
+                            relationships.forEach { relationship ->
+                                Text("${relationship.sourceNodeId} — ${relationship.type} → ${relationship.targetNodeId}",fontSize=10.sp,color=Muted)
+                                Text("${relationship.verification.labelAr} • ${relationship.evidenceReferences.joinToString { "${it.sourceId}: ${it.locator}" }}",fontSize=10.sp,color=Muted)
+                            }
+                        }
+                        Text(
+                            if (model3dLink == null) "ربط 3D: غير متاح؛ لا يوجد mesh موثق لهذا الجزء."
+                            else "ربط 3D: ${model3dLink.meshId} • ترتيب التفكيك ${model3dLink.explodedOrder}",
+                            fontSize=11.sp,
+                            color=Muted
+                        )
                         Text("رقم القطعة ومواصفات المطابقة غير معتمدة قبل مطابقة رقم الهيكل ومرجع المصنع.",fontSize=11.sp,color=Muted)
                         OutlinedButton(onClick={onPart(null)}){Text("العودة إلى المكونات")}
                     }
